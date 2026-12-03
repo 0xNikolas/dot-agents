@@ -251,6 +251,17 @@ POSIX-compatible (zsh-safe). Quote literal paths, URLs, and patterns with single
 - Checked-in automation must use `rg --no-config`. Preserve ripgrep stderr and distinguish matches (exit 0), no matches
   (exit 1), and errors (exit >1).
 
+## Research Documents
+
+Keep every folder of research documents I keep (market research, product descriptions, naming studies, reports, briefs)
+navigable for a human reader with a changelog and an archive:
+
+- `README.md` indexes the documents and explains this layout. `CHANGELOG.md` records every document change, newest
+  first: date, document, new version, what changed, why, and the archived path.
+- Each document opens with a version line: `> **Version vN** · YYYY-MM-DD · history in CHANGELOG.md`.
+- Before editing a document, copy it unchanged to `archive/<document>/vN_YYYY-MM-DD_<short-label>.md`. Then edit it,
+  bump its version line, and add the changelog entry. Archived files stay frozen.
+
 ## Browser and Native Apps
 
 - Prefer `chromium-browser` and the configured Chrome DevTools tools against shared Chromium for rendered web pages.
