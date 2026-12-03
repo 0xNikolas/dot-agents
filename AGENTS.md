@@ -15,8 +15,8 @@ When I say "agent", I mean any coding agent CLI/harness I run, not a human. Thes
   handles pushes. The `$commit` skill composes messages and drives this CLI. See
   [Commits and Pushes](#commits-and-pushes).
 
-Both CLIs live in `~/projects/agent-skills/toolkit/` and install into `~/.local/bin/`. When an `ai-*` CLI is missing,
-read `~/.agents/docs/skill-maintenance.md` first.
+Both CLIs live in `~/Projects/ai-agents/agent-skills/toolkit/` and install into `~/.local/bin/`. When an `ai-*` CLI is
+missing, read `~/.agents/docs/skill-maintenance.md` first.
 
 ## Communication and Follow-through
 
@@ -195,9 +195,9 @@ Run `ai-coord done` as soon as work completes.
 
 ### Global skill repairs
 
-The source repository for my personal skills is `~/projects/agent-skills`. Its publish workflow installs them under
-`~/.agents/skills`, with `~/.claude/skills/<name>` symlinked to those installs. Edit my personal skills only in that
-source repository. The next publish overwrites installed copies.
+The source repository for my personal skills is `~/Projects/ai-agents/agent-skills`. Its publish workflow installs them
+under `~/.agents/skills`, with `~/.claude/skills/<name>` symlinked to those installs. Edit my personal skills only in
+that source repository. The next publish overwrites installed copies.
 
 If using one of my personal skills reveals a problem below, make the smallest durable improvement to that skill:
 
@@ -206,9 +206,9 @@ If using one of my personal skills reveals a problem below, make the smallest du
 - Missing functionality within the skill's purpose.
 - Avoidable manual work.
 
-This standing authorization permits maintenance of `~/projects/agent-skills` from any repository, including during
-questions, research, reviews, and otherwise read-only tasks. In Plan Mode, investigate and include the repair in the
-plan without editing.
+This standing authorization permits maintenance of `~/Projects/ai-agents/agent-skills` from any repository, including
+during questions, research, reviews, and otherwise read-only tasks. In Plan Mode, investigate and include the repair in
+the plan without editing.
 
 Before repairing, read `~/.agents/docs/skill-maintenance.md`. It holds the verification, lifecycle, and publication
 steps for the repair.

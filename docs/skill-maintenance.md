@@ -6,7 +6,8 @@ Read this before repairing one of my personal skills under the continuous skill 
 ## Tooling
 
 The `ai-commit`, `ai-coord`, `ai-handoff`, `ai-notify`, and `ai-skillet` CLIs that the global instructions and skills
-use live in `~/projects/agent-skills/toolkit/`. Run `just toolkit::install-cli` there to install or refresh them.
+use live in `~/Projects/ai-agents/agent-skills/toolkit/`. Run `just toolkit::install-cli` there to install or refresh
+them.
 
 To find where skills are installed, duplicated, or referenced, run `ai-skillet map` instead of manually scanning `~`. To
 validate skill metadata, run `ai-skillet doctor --root <dir>`. Read each command's `--help` first. It documents scan
