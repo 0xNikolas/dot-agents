@@ -128,8 +128,8 @@ handoff owns delegation mechanics.
   user-decision gates still bind when existing instructions do not settle them. Do not repeat a companion's routine plan
   approval step. A plan-only companion implements only when the combined invocation requested implementation and the
   host permits writes.
-- Agents cannot load skills. Never brief one to "use skill X" by name. Inline the specific companion instructions,
-  conventions, or excerpts it needs.
+- Never brief an agent to "use skill X" by name. Inline the specific companion instructions, conventions, or excerpts it
+  needs.
 - A companion requirement to run `$code-polish` or `$agents-brain maintain` marks that pass required in the Plan Phase.
   The pass still runs once, per Completion. Companion commit instructions never add commits.
 - Satisfy both contracts at Completion: produce the companion's required report artifacts (ledgers, tables, verdicts)
@@ -333,8 +333,8 @@ under the applicable maintenance policy. Plan Mode still prohibits edits.
 After every required agent succeeds and the task is verified — never for a blocked, failed, or partial handoff — the
 parent alone judges skill-evolution opportunities. Agents never make the recommendation. Recommend only a stable,
 reusable workflow credibly likely to recur. Reject one-offs, rare contingencies, incidental cleanup, and speculative
-value. For a new skill, state repo-local vs. global `~/projects/agent-skills` placement. For a revision, name the exact
-skills and why.
+value. For a new skill, state repo-local vs. global `~/Projects/ai-agents/agent-skills` placement. For a revision, name
+the exact skills and why.
 
 When a proposal clears this bar, append at most one compact suggestion (≤2 short sentences) to the adapter's existing
 completion report. Keep its format unchanged. Then offer `$handoff` as the next action. Never auto-invoke `$handoff` or
