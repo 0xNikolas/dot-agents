@@ -11,8 +11,12 @@ Default to the API base URL:
 https://api.relay.link
 ```
 
-Relay's public API works without a key at standard rate limits. The documentation does not specify an API-key header for
-read endpoints.
+Request history needs an API key. Relay retired `GET /requests/v2` on 2026-11-24, and it now returns 404.
+`GET /requests/v3` and `GET /published-requests` reject calls that lack an `x-api-key` header (HTTP 400,
+`FST_ERR_VALIDATION`). See the
+[Requests v3 migration guide](https://docs.relay.link/references/api/api_guides/migrating-to-requests-v3.md). Use a key
+only when the user's environment already provides one. Never print it. `GET /intents/status/v3?requestId=` works without
+a key but needs Relay's request ID. Without a key, use the on-chain route below.
 
 Never execute bridge steps from this skill. Do not sign messages, submit deposit transactions, or broadcast a returned
 `depositAddress` or `inTxs[].data` as a transaction target. Returned request, deposit, and fill data are for inspection
@@ -36,28 +40,26 @@ typically unique per request. Do not assume they are stable across requests.
 Use this router after confirming the known origin and destination chains against
 `references/generated/target-mainnets.json`.
 
-1. **Known source or destination tx hash:** call `GET /requests/v2?hash=<tx-hash>`. Relay indexes this against both
-   `inTxs[].hash` (origin deposit) and `outTxs[].hash` (destination fill).
-2. **Known sender/recipient address, no tx hash:** call `GET /requests/v2?user=<address>&limit=20`. Narrow with
-   `chainId` when only one leg's chain is known.
-3. **Known request or order ID:** call `GET /requests/v2?id=<request-id>` or `GET /requests/v2?orderId=<order-id>` when
-   known, e.g. from a Relay explorer link. `id` is a Relay-internal request identifier distinct from both the deposit tx
-   hash and `protocol.orderId`. Do not assume it equals either.
-4. **Scoped browsing:** call `GET /requests/v2?chainId=<chainId>&limit=<n>` (or `originChainId=`/ `destinationChainId=`)
-   to list recent requests on one chain when no hash or address is known yet. Add `status=<value>` to filter by
-   lifecycle stage. Add `sortBy=createdAt&sortDirection=desc` for recency ordering.
+With an API key, call `GET /requests/v3` with the `x-api-key` header. Filter by origin or destination tx hash, user
+address, request ID, or order ID. The v3 query parameters and response layout differ from v2. Map them with the
+[migration guide](https://docs.relay.link/references/api/api_guides/migrating-to-requests-v3.md) before you read the
+report fields below. For the status of a known request ID only, call `GET /intents/status/v3?requestId=<id>`, which
+needs no key.
 
-Example hash lookup:
+### Keyless on-chain route
 
-```bash
-curl -sS "https://api.relay.link/requests/v2?hash=0xTX_HASH"
-```
+Without a key, prove the fill from chain data, for example with indexed logs (Dune `<chain>.logs` /
+`<chain>.transactions`) or receipts through provider routing:
 
-Example user-scoped lookup:
+1. In the origin deposit receipt, find the RelayDepository log. Its data holds depositor, token, amount and a final
+   32-byte request ID.
+2. On candidate destination chains, find a transfer from the solver `0xf70da97812CB96acDF810712Aa562db8dfA3dbEF`. It
+   should land within seconds to minutes of the deposit, for slightly less than the deposited amount.
+3. Confirm the fill transaction's calldata contains that exact 32-byte request ID. Only this match proves the leg. A
+   match on amount and time alone is inference, so label it that way.
 
-```bash
-curl -sS "https://api.relay.link/requests/v2?user=0xADDRESS&limit=20"
-```
+`GET /intents/status/v3` returned `unknown` for depository-emitted IDs of filled requests (observed 2026-12-08). An
+`unknown` status therefore does not disprove a fill.
 
 ## Request Fields
 
@@ -72,7 +74,7 @@ curl -sS "https://api.relay.link/requests/v2?user=0xADDRESS&limit=20"
 | `status`                                           | Filter by lifecycle status (see Status Values)                   |
 | `startTimestamp` / `endTimestamp`                  | Bound results by Unix timestamp                                  |
 | `limit`                                            | Page size, default 20, max 50                                    |
-| `apiKey` (query) / `x-api-key` (header)            | Optional API key. Not required for standard-rate reads           |
+| `x-api-key` (header)                               | Required for `requests/v3` and `published-requests`              |
 
 ## Report Fields
 
@@ -120,6 +122,7 @@ target chain. `data.outTxs[].stateChanges[]` lists the observed balance deltas a
 ## Failure Handling
 
 - Empty `requests` array: report that Relay has no record for the hash/user/ID. Continue normal explorer/RPC analysis.
+- `404` on `requests/v2` or `400` missing `x-api-key`: the keyed API is unavailable. Use the keyless on-chain route.
 - Rate limit `429` or 5xx: back off. Continue explorer/RPC analysis.
 - `status: "failure"`: report `data.failReason` when present. Do not attempt remediation transactions.
 - Non-target chains in Relay results: report that the leg is outside this skill. For that leg, ask for a feature request
@@ -131,5 +134,7 @@ target chain. `data.outTxs[].stateChanges[]` lists the observed balance deltas a
 
 - https://docs.relay.link/what-is-relay
 - https://docs.relay.link/references/api/get-requests
+- https://docs.relay.link/references/api/api_guides/migrating-to-requests-v3
+- https://docs.relay.link/references/api/get-intents-status-v3
 - https://etherscan.io/address/0xf70da97812cb96acdf810712aa562db8dfa3dbef
 - https://etherscan.io/address/0xa5f565650890fba1824ee0f21ebbbf660a179934
